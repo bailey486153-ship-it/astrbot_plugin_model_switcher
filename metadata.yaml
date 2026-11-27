@@ -1,0 +1,17 @@
+name: astrbot_plugin_model_switcher
+display_name: 模型一键切换
+short_desc: 一条命令在官方模型和中转站模型之间来回切换，聊天主模型与表情包等附属插件同步改。
+desc: >-
+  在多套模型线路之间一键切换。每次切换会同时改写聊天主模型、备用模型，
+  以及表情包插件（meme_manager）的情绪判断与视觉识别模型，并热重载对应插件，
+  无需重启 AstrBot。支持自定义线路（官方 / 中转站），切换结果持久化保存。
+  附带 /模型 状态查看、/模型 切换、/模型 来回切 三个指令。
+version: 1.0.0
+author: Elysia
+repo: https://github.com/bailey486153-ship-it/astrbot_plugin_model_switcher
+astrbot_version: ">=4.16,<5"
+tags:
+  - 模型切换
+  - provider
+  - 工具
+category: utility

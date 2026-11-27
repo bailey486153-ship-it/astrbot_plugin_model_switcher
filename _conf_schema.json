@@ -1,0 +1,20 @@
+{
+  "profiles": {
+    "description": "线路定义",
+    "type": "object",
+    "hint": "键是线路别名（切换时用它）。留空则使用内置的占位示例线路，实际使用前请按自己的 provider id 填写。示例：{\"relay\": {\"name\": \"中转站\", \"chat\": \"my-relay/deepseek-chat\", \"fallback\": [\"backup-relay/deepseek-chat\"], \"meme\": \"my-relay/deepseek-chat\"}}。chat 填 provider id（源名/模型名）。meme 留空表示表情包插件跟随 chat。",
+    "items": {}
+  },
+  "meme_plugin": {
+    "description": "表情包插件目录名",
+    "type": "string",
+    "default": "meme_manager",
+    "hint": "需要跟随切换的表情包插件目录名，默认 meme_manager。"
+  },
+  "sync_meme": {
+    "description": "同步表情包插件模型",
+    "type": "bool",
+    "default": true,
+    "hint": "切换时是否同步修改表情包插件的情绪判断与视觉识别模型。"
+  }
+}
