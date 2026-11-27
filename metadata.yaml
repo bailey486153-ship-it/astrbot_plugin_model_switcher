@@ -9,7 +9,14 @@ desc: >-
 version: 1.0.0
 author: Elysia
 repo: https://github.com/bailey486153-ship-it/astrbot_plugin_model_switcher
+social_link: https://github.com/bailey486153-ship-it
 astrbot_version: ">=4.16,<5"
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - webchat
+  - telegram
+  - discord
 tags:
   - 模型切换
   - provider
