@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模型线路切换</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="/api/plugin/page/bridge-sdk.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="head-left">
+        <div class="logo">⇄</div>
+        <div>
+          <h1>模型线路切换</h1>
+          <p class="sub" id="subtitle">加载中…</p>
+        </div>
+      </div>
+      <button class="btn ghost" id="refresh" title="刷新">刷新</button>
+    </header>
+
+    <section class="card" id="currentCard">
+      <div class="card-title">当前状态</div>
+      <div class="current-grid" id="currentGrid">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">可用线路</div>
+      <div class="profiles" id="profiles">
+        <div class="skeleton-line"></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <script src="./script.js"></script>
+</body>
+</html>

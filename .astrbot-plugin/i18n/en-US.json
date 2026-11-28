@@ -1,0 +1,8 @@
+{
+  "pages": {
+    "app": {
+      "title": "Model Switcher",
+      "description": "Switch between model providers with one click"
+    }
+  }
+}

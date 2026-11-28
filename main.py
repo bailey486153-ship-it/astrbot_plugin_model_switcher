@@ -18,6 +18,9 @@ from astrbot.core.config.astrbot_config import AstrBotConfig
 from astrbot.core.star.star_tools import StarTools
 from astrbot.core.utils.astrbot_path import get_astrbot_config_path
 
+# 插件目录名，Web API 路由必须以它为前缀
+PLUGIN_NAME = Path(__file__).resolve().parent.name
+
 # 内置线路示例：插件首次运行时若配置里没有 profiles，就用这两条。
 # 这里的 provider id 只是占位示例，请按自己的实际情况在插件配置里覆盖。
 BUILTIN_PROFILES: dict[str, dict[str, Any]] = {
@@ -41,6 +44,91 @@ class ModelSwitcherPlugin(Star):
         super().__init__(context, config)
         self.context = context
         self.config = config
+        self._register_web_apis()
+
+    # ------------------------------------------------------------ WebUI API
+
+    def _register_web_apis(self) -> None:
+        """注册面板页面用的接口。
+
+        前端通过桥接 SDK 调用 apiGet("status")，实际请求的是
+        /api/v1/plugins/extensions/<插件目录名>/status，
+        所以注册路径必须以插件目录名为前缀。
+        """
+        try:
+            self.context.register_web_api(
+                f"{PLUGIN_NAME}/status",
+                self._api_status,
+                ["GET"],
+                "获取当前模型线路与可用线路",
+            )
+            self.context.register_web_api(
+                f"{PLUGIN_NAME}/switch",
+                self._api_switch,
+                ["POST"],
+                "切换到指定模型线路",
+            )
+        except Exception as exc:
+            logger.warning(f"[model_switcher] 注册 Web API 失败：{exc}")
+
+    @staticmethod
+    def _jsonify(payload: Any):
+        from astrbot.dashboard.asgi_runtime import jsonify
+
+        return jsonify(payload)
+
+    def _status_payload(self) -> dict[str, Any]:
+        chat, fallback = self._current_chat()
+        alias = self._detect_alias()
+        meme = self._current_meme()
+        profiles = [
+            {
+                "alias": name,
+                "name": prof.get("name", name),
+                "chat": prof.get("chat", ""),
+                "fallback": list(prof.get("fallback") or []),
+                "meme": prof.get("meme", ""),
+            }
+            for name, prof in self._profiles.items()
+        ]
+        return {
+            "current": {
+                "chat": chat,
+                "fallback": fallback,
+                "alias": alias,
+                "meme": meme,
+            },
+            "profiles": profiles,
+        }
+
+    async def _api_status(self):
+        try:
+            return self._jsonify({"status": "ok", "data": self._status_payload()})
+        except Exception as exc:
+            logger.warning(f"[model_switcher] status 失败：{exc}")
+            return self._jsonify({"status": "error", "message": str(exc)})
+
+    async def _api_switch(self):
+        try:
+            from quart import request
+
+            body = await request.get_json(silent=True) or {}
+        except Exception:
+            body = {}
+        alias = str(body.get("alias") or "").strip().lower()
+        if not alias:
+            return self._jsonify({"status": "error", "message": "缺少 alias 参数"})
+        if alias not in self._profiles:
+            names = "、".join(self._profiles.keys())
+            return self._jsonify(
+                {"status": "error", "message": f"没有线路 {alias}，可选：{names}"}
+            )
+        ok, notes = await self._apply(alias)
+        if not ok:
+            return self._jsonify({"status": "error", "message": "；".join(notes)})
+        payload = self._status_payload()
+        payload["notes"] = notes
+        return self._jsonify({"status": "ok", "data": payload})
 
     # ------------------------------------------------------------------ 工具
 
